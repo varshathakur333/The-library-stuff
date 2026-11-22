@@ -1,0 +1,98 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "title": "DynamoDB Consumed Capacity vs Always-Free Limit (5 RCU / 5 WCU)",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 5,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 3.5 },
+              { "color": "red", "value": 4.0 }
+            ]
+          },
+          "unit": "short"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(library_stuff_http_requests_total{route=~\"/api/shelf.*|/api/notes.*\"}[1m]))",
+          "legendFormat": "Estimated Consumed Units"
+        }
+      ]
+    },
+    {
+      "title": "Backend Pod CPU Utilization (% of Request for HPA)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 70 }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(container_cpu_usage_seconds_total{container=\"api\"}[1m])) by (pod) / 0.1 * 100",
+          "legendFormat": "{{pod}} CPU %"
+        }
+      ]
+    },
+    {
+      "title": "Active Backend Replicas (HPA 2 to 6)",
+      "type": "stat",
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "count(kube_pod_info{pod=~\"backend-deployment-.*\"})",
+          "legendFormat": "Replicas"
+        }
+      ]
+    },
+    {
+      "title": "Open Library Proxy Cache Hit Ratio",
+      "type": "timeseries",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        }
+      },
+      "targets": [
+        {
+          "expr": "rate(library_stuff_cache_hits_total[5m]) / (rate(library_stuff_cache_hits_total[5m]) + rate(library_stuff_cache_misses_total[5m]))",
+          "legendFormat": "Cache Hit Ratio"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["library-stuff", "free-tier", "hpa"],
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "title": "The Library Stuff - Free-Tier Guardrail & HPA Dashboard",
+  "uid": "library-stuff-guardrail"
+}

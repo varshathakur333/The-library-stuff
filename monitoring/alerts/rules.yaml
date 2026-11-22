@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: library-stuff-alerts
+  labels:
+    release: prometheus-stack
+    role: alert-rules
+spec:
+  groups:
+    - name: library-stuff-guardrails
+      rules:
+        - alert: BackendHighCpuUtilization
+          expr: sum(rate(container_cpu_usage_seconds_total{container="api"}[1m])) / sum(kube_pod_container_resource_requests{container="api",resource="cpu"}) > 0.70
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backend pod CPU exceeded 70% threshold"
+            description: "HPA scaling triggered: backend replicas scaling out to handle load."
+
+        - alert: DynamoDBCapacityCeilingWarning
+          expr: sum(rate(library_stuff_http_requests_total{route=~"/api/shelf.*|/api/notes.*"}[1m])) > 4.0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "DynamoDB consumption approaching 80% of free-tier provisioned ceiling"
+            description: "Rate of writes/reads is close to 5 RCU / 5 WCU provisioned limit. Guardrail alert fired."
