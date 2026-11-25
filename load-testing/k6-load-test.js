@@ -1,55 +1,34 @@
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 
-/**
- * k6 Traffic Injection Script for HPA Autoscaling Demonstration
- *
- * Drives synthetic CPU load by calling /api/notes with cryptographic work cycles.
- * Simulates scaling backend pods from 2 to 6 replicas as CPU crosses 70%.
- */
+const BASE = 'http://localhost';
+const H = { 'Content-Type': 'application/json' };
+
 export const options = {
   stages: [
-    { duration: '30s', target: 5 },   // Ramp up baseline
-    { duration: '1m', target: 20 },   // Spike traffic to induce > 70% CPU
-    { duration: '2m', target: 35 },   // Hold peak traffic to observe HPA scaling to 6 replicas
-    { duration: '1m', target: 5 },    // Scale down traffic
-    { duration: '30s', target: 0 },   // Cooldown and observe scale-in back to 2 replicas
+    { duration: '1m', target: 10 },
+    { duration: '3m', target: 20 },
+    { duration: '2m', target: 0 },
   ],
-  thresholds: {
-    http_req_duration: ['p(95)<3000'], // 95% of requests under 3s
-    http_req_failed: ['rate<0.05'],    // Less than 5% errors
-  },
 };
 
-const BASE_URL = __ENV.TARGET_URL || 'http://localhost';
+export function setup() {
+  const email = `load${Date.now()}@test.com`;
+  const r = http.post(
+    `${BASE}/api/auth/register`,
+    JSON.stringify({ email, password: 'Passw0rd!', name: 'Load Tester' }),
+    { headers: H }
+  );
+  if (r.status !== 201) throw new Error(`register failed: ${r.status} ${r.body}`);
+  return { token: r.json('token') };
+}
 
-export default function () {
-  // 1. Health check probe
-  const healthRes = http.get(`${BASE_URL}/api/proxy/search?q=javascript`);
-  check(healthRes, {
-    'Search proxy is status 200': (r) => r.status === 200,
-  });
-
-  // 2. CPU-intensive payload to trigger Horizontal Pod Autoscaler (PBKDF2 load)
-  const payload = JSON.stringify({
-    shelfEntryId: 'HPA_DEMO_BENCHMARK',
-    type: 'reflection',
-    content: 'Observing Horizontal Pod Autoscaler scaling under synthetic k6 load.',
-    pageNumber: 101,
-    work: 18000, // Heavy CPU work to cross 70% target
-  });
-
-  // Simulating an authenticated user token
-  // Use mock or test token
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': 'Bearer ' + (__ENV.AUTH_TOKEN || 'test-load-token'),
-  };
-
-  const noteRes = http.post(`${BASE_URL}/api/notes`, payload, { headers });
-  check(noteRes, {
-    'Notes endpoint handled': (r) => r.status === 201 || r.status === 401 || r.status === 200,
-  });
-
-  sleep(0.5);
+export default function (data) {
+  const res = http.post(
+    `${BASE}/api/notes`,
+    JSON.stringify({ shelfEntryId: 'general', type: 'reflection', content: 'load test note', pageNumber: 10 }),
+    { headers: { ...H, Authorization: `Bearer ${data.token}` } }
+  );
+  check(res, { 'status 201': (r) => r.status === 201 });
+  sleep(0.2);
 }

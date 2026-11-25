@@ -18,7 +18,7 @@ resource "aws_lambda_function" "nightly_stats" {
   environment {
     variables = {
       DYNAMODB_TABLE_NAME = aws_dynamodb_table.library_stuff.name
-      AWS_NODEJS_REGION  = var.aws_region
+      AWS_NODEJS_REGION   = var.aws_region
     }
   }
 

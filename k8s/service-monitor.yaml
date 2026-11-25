@@ -8,7 +8,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      app: library-stuff-backend
+      app.kubernetes.io/name: library-stuff-backend
   endpoints:
     - port: http
       path: /metrics

@@ -16,6 +16,27 @@ spec:
                 name: backend-service
                 port:
                   number: 5000
+          - path: /healthz
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 5000
+          - path: /readyz
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 5000
+          - path: /metrics
+            pathType: Prefix
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 5000
           - path: /
             pathType: Prefix
             backend:

@@ -2,8 +2,14 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../src/index');
 
+function startServer() {
+  return new Promise((resolve) => {
+    const server = app.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
 test('Health and readiness endpoints respond OK', async () => {
-  const server = app.listen(0);
+  const server = await startServer();
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
 
@@ -23,7 +29,7 @@ test('Health and readiness endpoints respond OK', async () => {
 });
 
 test('Auth, shelf, and CPU-intensive notes workflow', async () => {
-  const server = app.listen(0);
+  const server = await startServer();
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
 

@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: library-stuff-frontend:v1
+          image: library-stuff-frontend:v2
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

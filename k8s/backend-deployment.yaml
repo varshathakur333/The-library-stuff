@@ -4,6 +4,8 @@ metadata:
   name: backend-deployment
   labels:
     app.kubernetes.io/name: library-stuff-backend
+  annotations:
+    probes.kubernetes.io/configured: "timeout5-fail3"
 spec:
   replicas: 2
   selector:
@@ -49,3 +51,18 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
             failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  labels:
+    app.kubernetes.io/name: library-stuff-backend
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 5000
+      targetPort: 5000
+  selector:
+    app: library-stuff-backend

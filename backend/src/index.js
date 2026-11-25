@@ -44,6 +44,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/shelf', shelfRouter);
 app.use('/api/notes', notesRouter);
 app.use('/api/proxy', proxyRouter);
+app.use('/api', proxyRouter); // Supports direct /api/search and /api/trending
 
 // Root fallback
 app.get('/', (req, res) => {

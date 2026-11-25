@@ -1,0 +1,5 @@
+﻿NAME                                  READY   STATUS    RESTARTS      AGE
+backend-deployment-649cfdb5f4-ctnvq   1/1     Running   1 (63m ago)   3h19m
+backend-deployment-649cfdb5f4-ngc5n   1/1     Running   0             16m
+frontend-deployment-cfbf79d5c-7fc7q   1/1     Running   1 (63m ago)   3h19m
+frontend-deployment-cfbf79d5c-q49z9   1/1     Running   3 (62m ago)   3h20m
