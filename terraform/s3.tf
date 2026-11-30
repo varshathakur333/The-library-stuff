@@ -17,6 +17,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "backup_lifecycle" {
   bucket = aws_s3_bucket.backups.id
 
   rule {
+    filter {}
     id     = "expire-old-backups-30d"
     status = "Enabled"
 
