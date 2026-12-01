@@ -74,10 +74,7 @@
 }
 
 .book-hover-popup {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  position: fixed;
   width: 220px;
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -85,18 +82,8 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   padding: var(--space-3);
-  z-index: 35;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--transition-fast), visibility var(--transition-fast);
-}
-
-.book-card:hover .book-hover-popup,
-.book-card:focus-within .book-hover-popup {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
+  z-index: var(--z-popover);
+  overflow-y: auto;
 }
 
 .popup-title {

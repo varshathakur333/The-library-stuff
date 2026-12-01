@@ -51,10 +51,12 @@
   --radius-md: 8px;
   --radius-lg: 12px;
 
-  /* Shadows & Focus */
+  /* Shadows, Layers & Focus */
   --shadow-sm: 0 2px 6px rgba(39, 28, 18, 0.08);
   --shadow-md: 0 6px 18px rgba(39, 28, 18, 0.14);
   --shadow-lg: 0 14px 32px rgba(24, 12, 4, 0.22);
+  --z-header: 40;
+  --z-popover: 120;
   --focus-ring: 0 0 0 3px rgba(212, 164, 55, 0.55);
   --transition-fast: 150ms ease;
 }
@@ -93,7 +95,7 @@ button, input, select { font-family: inherit; }
   box-shadow: var(--shadow-md);
   color: var(--text-inverse);
   position: relative;
-  z-index: 40;
+  z-index: var(--z-header);
 }
 
 .header-inner {
