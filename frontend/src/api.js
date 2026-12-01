@@ -46,6 +46,34 @@ export function getCoverUrl(book, size = 'M') {
   return null;
 }
 
+export function buildShelfPayload(book, shelfTarget) {
+  const bookId = stripWorkPrefix(book.bookId || book.key) || `book_${Date.now()}`;
+  const author =
+    book.authorText ||
+    book.author ||
+    (Array.isArray(book.authors) ? book.authors.join(', ') : 'Unknown Author');
+
+  const payload = {
+    bookId,
+    title: book.title || 'Untitled',
+    author,
+    coverUrl: getCoverUrl(book, 'M') || '',
+    totalPages: Number(book.totalPages || 250),
+  };
+
+  if (shelfTarget === 'owned') {
+    payload.owned = true;
+  } else if (shelfTarget === 'wishlist') {
+    payload.wishlist = true;
+  } else if (shelfTarget === 'favorite') {
+    payload.favorite = true;
+  } else {
+    payload.status = shelfTarget;
+  }
+
+  return payload;
+}
+
 async function parseErrorMessage(res, fallback) {
   try {
     const data = await res.json();
@@ -175,48 +203,25 @@ export async function saveShelfEntry(token, payload) {
   return data.entry;
 }
 
+export async function patchShelfEntry(token, shelfEntryId, updates) {
+  const res = await fetch(`/api/shelf/${encodeURIComponent(shelfEntryId)}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(updates),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to update shelf entry');
+  return data.entry;
+}
+
 export async function deleteShelfEntry(token, shelfEntryId) {
   const res = await fetch(`/api/shelf/${encodeURIComponent(shelfEntryId)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error('Failed to remove book from shelf');
-  return res.json();
-}
-
-export async function fetchNotes(token) {
-  const res = await fetch('/api/notes', {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) throw new Error('Failed to fetch notes');
-  const data = await res.json();
-  return data.notes || [];
-}
-
-export async function createNote(token, { shelfEntryId, type, content, pageNumber }) {
-  const res = await fetch('/api/notes', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      shelfEntryId: shelfEntryId || 'general',
-      type: type || 'reflection',
-      content,
-      pageNumber: Number(pageNumber) || 0,
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Failed to save note');
-  return data.note;
-}
-
-export async function deleteNote(token, noteId) {
-  const res = await fetch(`/api/notes/${encodeURIComponent(noteId)}`, {
-    method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  if (!res.ok) throw new Error('Failed to delete note');
   return res.json();
 }

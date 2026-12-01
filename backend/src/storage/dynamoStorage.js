@@ -6,16 +6,20 @@ const {
   QueryCommand,
   DeleteCommand,
 } = require('@aws-sdk/lib-dynamodb');
+const { normalizeShelfEntry } = require('./shelfUtils');
 
 class DynamoStorage {
-  constructor() {
+  constructor(docClientOverride = null) {
     this.tableName = process.env.DYNAMODB_TABLE_NAME || 'TheLibraryStuff';
-    const region = process.env.AWS_REGION || 'us-east-1';
-
-    const client = new DynamoDBClient({ region });
-    this.docClient = DynamoDBDocumentClient.from(client, {
-      marshallOptions: { removeUndefinedValues: true },
-    });
+    if (docClientOverride) {
+      this.docClient = docClientOverride;
+    } else {
+      const region = process.env.AWS_REGION || 'us-east-1';
+      const client = new DynamoDBClient({ region });
+      this.docClient = DynamoDBDocumentClient.from(client, {
+        marshallOptions: { removeUndefinedValues: true },
+      });
+    }
   }
 
   // --- User operations ---
@@ -55,20 +59,33 @@ class DynamoStorage {
       },
     });
     const res = await this.docClient.send(cmd);
-    return res.Items || [];
+    return (res.Items || []).map(normalizeShelfEntry);
+  }
+
+  async getShelfEntry(userId, shelfEntryId) {
+    const cmd = new GetCommand({
+      TableName: this.tableName,
+      Key: {
+        PK: `USER#${userId}`,
+        SK: `SHELF#${shelfEntryId}`,
+      },
+    });
+    const res = await this.docClient.send(cmd);
+    return res.Item ? normalizeShelfEntry(res.Item) : null;
   }
 
   async upsertShelfEntry(userId, entry) {
+    const normalized = normalizeShelfEntry(entry);
     const cmd = new PutCommand({
       TableName: this.tableName,
       Item: {
         PK: `USER#${userId}`,
-        SK: `SHELF#${entry.shelfEntryId}`,
-        ...entry,
+        SK: `SHELF#${normalized.shelfEntryId}`,
+        ...normalized,
       },
     });
     await this.docClient.send(cmd);
-    return entry;
+    return normalized;
   }
 
   async deleteShelfEntry(userId, shelfEntryId) {

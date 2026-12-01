@@ -1,3 +1,5 @@
+const { normalizeShelfEntry } = require('./shelfUtils');
+
 class MemoryStorage {
   constructor() {
     this.users = new Map(); // email -> user
@@ -18,16 +20,24 @@ class MemoryStorage {
   // --- Shelf operations ---
   async getShelfEntries(userId) {
     const userShelf = this.shelves.get(userId);
-    return userShelf ? Array.from(userShelf.values()) : [];
+    return userShelf ? Array.from(userShelf.values()).map(normalizeShelfEntry) : [];
+  }
+
+  async getShelfEntry(userId, shelfEntryId) {
+    const userShelf = this.shelves.get(userId);
+    if (!userShelf) return null;
+    const item = userShelf.get(shelfEntryId);
+    return item ? normalizeShelfEntry(item) : null;
   }
 
   async upsertShelfEntry(userId, entry) {
     if (!this.shelves.has(userId)) {
       this.shelves.set(userId, new Map());
     }
+    const normalized = normalizeShelfEntry(entry);
     const userShelf = this.shelves.get(userId);
-    userShelf.set(entry.shelfEntryId, entry);
-    return entry;
+    userShelf.set(normalized.shelfEntryId, normalized);
+    return normalized;
   }
 
   async deleteShelfEntry(userId, shelfEntryId) {

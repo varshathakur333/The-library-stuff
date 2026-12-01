@@ -9,6 +9,7 @@ const SHELF_OPTIONS = [
   { value: 'want-to-read', label: 'I plan to read' },
   { value: 'owned', label: 'I own' },
   { value: 'wishlist', label: 'Wish list' },
+  { value: 'favorite', label: 'Favorites' },
 ];
 
 export default function SearchResults({
@@ -73,7 +74,7 @@ export default function SearchResults({
       {!loading && !error && query && results.length === 0 && (
         <div className="state-box">
           <BookOpen size={36} color="#946c15" aria-hidden="true" />
-          <p style={{ fontWeight: 600 }}>No books matched "{query}".</p>
+          <p style={{ fontWeight: 600 }}>No books matched &quot;{query}&quot;.</p>
           <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
             Try checking the spelling or searching by author surname or ISBN.
           </p>
