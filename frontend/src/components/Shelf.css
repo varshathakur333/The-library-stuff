@@ -35,21 +35,9 @@
   letter-spacing: 0.03em;
 }
 
-.shelf-panel-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.85rem;
-  color: #e4d5c0;
-}
-
-.shelf-rows-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.shelf-row-unit {
-  position: relative;
-}
+.shelf-panel-subtitle { margin: 2px 0 0; font-size: 0.85rem; color: #e4d5c0; }
+.shelf-rows-stack { display: flex; flex-direction: column; gap: var(--space-6); }
+.shelf-row-unit { position: relative; }
 
 .shelf-books-row {
   display: grid;
@@ -62,19 +50,12 @@
 .wood-plank {
   height: 20px;
   border-radius: 3px;
-  background: linear-gradient(
-    180deg,
-    var(--wood-plank-top) 0%,
-    var(--wood-plank-front) 65%,
-    var(--wood-plank-edge) 100%
-  );
+  background: linear-gradient(180deg, var(--wood-plank-top) 0%, var(--wood-plank-front) 65%, var(--wood-plank-edge) 100%);
   border-top: 1px solid rgba(255, 232, 195, 0.25);
   box-shadow: 0 10px 18px var(--wood-shadow), inset 0 -2px 4px rgba(0, 0, 0, 0.45);
 }
 
-.empty-shelf-row {
-  padding-top: var(--space-3);
-}
+.empty-shelf-row { padding-top: var(--space-3); }
 
 .empty-shelf-content {
   display: flex;
@@ -86,19 +67,45 @@
   color: var(--accent-cream);
 }
 
-.empty-shelf-text {
-  margin: 0;
-  font-size: 0.98rem;
-  color: #f0e4d2;
+.empty-shelf-text { margin: 0; font-size: 0.98rem; color: #f0e4d2; }
+
+.trending-book-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 132px;
+  justify-self: center;
 }
 
+.trending-cover-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: transform var(--transition-fast);
+}
+.trending-cover-btn:hover, .trending-cover-btn:focus-visible { transform: translateY(-4px); }
+
+.trending-add-btn {
+  background: var(--accent-cream);
+  color: #241704;
+  border: 1px solid var(--accent-gold-dark);
+  border-radius: var(--radius-sm);
+  padding: 0.22rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.trending-add-btn:hover { background: var(--accent-gold-hover); }
+
 @media (max-width: 720px) {
-  .wooden-shelf-panel {
-    border-width: 8px;
-    padding: var(--space-4) var(--space-3) var(--space-5);
-  }
-  .shelf-books-row {
-    gap: var(--space-3);
-    padding: 0 var(--space-1) var(--space-2);
-  }
+  .wooden-shelf-panel { border-width: 8px; padding: var(--space-4) var(--space-3) var(--space-5); }
+  .shelf-books-row { gap: var(--space-3); padding: 0 var(--space-1) var(--space-2); }
 }

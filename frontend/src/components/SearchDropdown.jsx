@@ -15,7 +15,17 @@ export default function SearchDropdown({
   return (
     <div className="search-dropdown" role="listbox" aria-label="Book search suggestions">
       {loading && (
-        <div className="dropdown-state">Searching Open Library for "{query.trim()}"...</div>
+        <div aria-busy="true" aria-label="Searching Open Library">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <div key={idx} className="dropdown-item" style={{ cursor: 'default' }}>
+              <div className="skeleton-box" style={{ width: '36px', height: '54px', flexShrink: 0 }} />
+              <div className="dropdown-meta">
+                <div className="skeleton-box" style={{ height: '14px', width: '72%', marginBottom: '6px' }} />
+                <div className="skeleton-box" style={{ height: '11px', width: '48%' }} />
+              </div>
+            </div>
+          ))}
+        </div>
       )}
 
       {!loading && error && (
@@ -25,7 +35,7 @@ export default function SearchDropdown({
       )}
 
       {!loading && !error && results.length === 0 && (
-        <div className="dropdown-state">No matches found for "{query.trim()}".</div>
+        <div className="dropdown-state">No matches found for &quot;{query.trim()}&quot;.</div>
       )}
 
       {!loading && !error && results.length > 0 && (
@@ -51,7 +61,7 @@ export default function SearchDropdown({
             </button>
           ))}
           <button type="button" className="dropdown-footer" onClick={onViewAll}>
-            See all results for "{query.trim()}" (Press Enter)
+            See all results for &quot;{query.trim()}&quot; (Press Enter)
           </button>
         </>
       )}

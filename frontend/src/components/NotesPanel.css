@@ -1,0 +1,155 @@
+.notes-section {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.notes-section-standalone {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.notes-heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--wood-frame-dark);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.note-form {
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.note-form-row {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.note-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.notes-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3);
+}
+
+.note-index-card {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 23px,
+      rgba(180, 165, 140, 0.25) 23px,
+      rgba(180, 165, 140, 0.25) 24px
+    ),
+    #fffdf7;
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--accent-crimson);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.note-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+}
+
+.note-type-badge {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.note-page-badge {
+  background: var(--accent-cream);
+  border: 1px solid var(--accent-gold);
+  color: #241704;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+}
+
+.note-book-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--wood-frame);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.note-content {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+}
+
+.note-content.is-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.note-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.note-delete-btn {
+  background: none;
+  border: none;
+  color: var(--accent-crimson);
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.note-delete-btn:hover { background: #fef2f2; }

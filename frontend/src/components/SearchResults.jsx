@@ -19,6 +19,7 @@ export default function SearchResults({
   error,
   onRetry,
   onAddToShelf,
+  onSelectBook,
   onBackToShelf,
 }) {
   return (
@@ -85,9 +86,18 @@ export default function SearchResults({
         <div className="results-grid">
           {results.map((book) => (
             <article key={book.key || book.bookId} className="result-card">
-              <BookCover book={book} size="M" />
+              <button
+                type="button"
+                className="result-cover-btn"
+                onClick={() => onSelectBook(book)}
+                aria-label={`View details for ${book.title}`}
+              >
+                <BookCover book={book} size="M" />
+              </button>
               <h2 className="result-title" title={book.title}>
-                {book.title}
+                <button type="button" className="result-title-btn" onClick={() => onSelectBook(book)}>
+                  {book.title}
+                </button>
               </h2>
               <p className="result-meta">
                 {book.authorText}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Share2 } from 'lucide-react';
+import { Quote, Share2 } from 'lucide-react';
 import './Sidebar.css';
 
 export const SHELF_DEFINITIONS = [
@@ -42,13 +42,20 @@ export function filterBooksForShelf(entries, shelfId) {
   }
 }
 
-export default function Sidebar({ activeShelf, counts, onSelectShelf, onShareClick }) {
+export default function Sidebar({
+  activeView,
+  activeShelf,
+  counts,
+  onSelectShelf,
+  onSelectNotes,
+  onShareClick,
+}) {
   return (
-    <aside className="shelf-sidebar" aria-label="Bookshelves">
+    <aside className="shelf-sidebar" aria-label="Bookshelves navigation">
       <h2 className="sidebar-heading">My Shelves</h2>
       <ul className="shelf-nav-list">
         {SHELF_DEFINITIONS.map((shelf) => {
-          const isActive = activeShelf === shelf.id;
+          const isActive = activeView === 'shelf' && activeShelf === shelf.id;
           return (
             <li key={shelf.id}>
               <button
@@ -65,10 +72,28 @@ export default function Sidebar({ activeShelf, counts, onSelectShelf, onShareCli
         })}
       </ul>
 
-      <button type="button" className="btn-secondary share-shelf-btn" onClick={onShareClick}>
-        <Share2 size={15} aria-hidden="true" />
-        Share my shelf
-      </button>
+      <div className="sidebar-divider" aria-hidden="true" />
+
+      <div className="sidebar-extra-actions">
+        <button
+          type="button"
+          className={`btn-secondary sidebar-action-btn ${activeView === 'notes' ? 'active' : ''}`}
+          onClick={onSelectNotes}
+        >
+          <Quote size={15} aria-hidden="true" />
+          Reading Notes
+        </button>
+
+        <button
+          type="button"
+          className="btn-secondary sidebar-action-btn"
+          style={{ marginTop: '0.45rem' }}
+          onClick={onShareClick}
+        >
+          <Share2 size={15} aria-hidden="true" />
+          Share my shelf
+        </button>
+      </div>
     </aside>
   );
 }
