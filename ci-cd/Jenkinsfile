@@ -95,4 +95,11 @@ pipeline {
             cleanWs()
         }
         success {
-            echo "CI/CD
+            echo "CI/CD pipeline executed successfully for commit ${GIT_COMMIT}"
+        }
+        failure {
+            echo "Pipeline FAILED on build #${BUILD_NUMBER}. Please inspect logs."
+        }
+    }
+}
+'@ | Set-Content ci-cd\Jenkinsfile -Encoding utf8
