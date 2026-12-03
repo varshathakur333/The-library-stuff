@@ -102,4 +102,3 @@ pipeline {
         }
     }
 }
-'@ | Set-Content ci-cd\Jenkinsfile -Encoding utf8
