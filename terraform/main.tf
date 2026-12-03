@@ -113,7 +113,7 @@ resource "aws_security_group" "k3s_node" {
     from_port   = 6443
     to_port     = 6443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip]
   }
 
   ingress {
@@ -121,7 +121,7 @@ resource "aws_security_group" "k3s_node" {
     from_port   = 8080
     to_port     = 8080
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.my_ip]
   }
 
   egress {
@@ -157,6 +157,7 @@ resource "aws_instance" "k3s_server" {
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.k3s_node.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2_profile.name
+  key_name               = "library-key"
 
   root_block_device {
     volume_size           = 25 # Inside AWS 30 GB free tier

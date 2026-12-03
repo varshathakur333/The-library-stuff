@@ -15,3 +15,8 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+variable "my_ip" {
+  type        = string
+  description = "Your public IP in CIDR form, e.g. 203.0.113.5/32"
+}

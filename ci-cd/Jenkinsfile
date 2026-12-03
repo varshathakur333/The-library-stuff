@@ -2,16 +2,13 @@ pipeline {
     agent any
 
     environment {
-        AWS_DEFAULT_REGION = 'us-east-1'
-        ECR_REGISTRY       = '123456789012.dkr.ecr.us-east-1.amazonaws.com'
-        FRONTEND_IMAGE     = "${ECR_REGISTRY}/library-stuff-frontend"
-        BACKEND_IMAGE      = "${ECR_REGISTRY}/library-stuff-backend"
-        IMAGE_TAG          = "${BUILD_NUMBER}"
-        KUBECONFIG_CRED_ID = 'k3s-kubeconfig'
+        DOCKERHUB      = credentials('dockerhub')
+        FRONTEND_IMAGE = "${DOCKERHUB_USR}/library-stuff-frontend"
+        BACKEND_IMAGE  = "${DOCKERHUB_USR}/library-stuff-api"
+        IMAGE_TAG      = "${BUILD_NUMBER}"
     }
 
     stages {
-        // Stage 1: Checkout
         stage('Checkout') {
             steps {
                 echo "=== Stage 1: Checking out source code ==="
@@ -19,7 +16,6 @@ pipeline {
             }
         }
 
-        // Stage 2: Install
         stage('Install') {
             steps {
                 echo "=== Stage 2: Installing dependencies ==="
@@ -32,7 +28,6 @@ pipeline {
             }
         }
 
-        // Stage 3: Test
         stage('Test') {
             steps {
                 echo "=== Stage 3: Running test suites ==="
@@ -42,58 +37,48 @@ pipeline {
             }
         }
 
-        // Stage 4: Build
         stage('Build') {
             steps {
-                echo "=== Stage 4: Building multi-stage Docker images ==="
-                sh "docker build -t ${FRONTEND_IMAGE}:${IMAGE_TAG} -t ${FRONTEND_IMAGE}:latest frontend/"
-                sh "docker build -t ${BACKEND_IMAGE}:${IMAGE_TAG} -t ${BACKEND_IMAGE}:latest backend/"
+                echo "=== Stage 4: Building Docker images ==="
+                sh "docker build -t ${FRONTEND_IMAGE}:${IMAGE_TAG} frontend/"
+                sh "docker build -t ${BACKEND_IMAGE}:${IMAGE_TAG} backend/"
             }
         }
 
-        // Stage 5: Push
         stage('Push') {
             steps {
-                echo "=== Stage 5: Pushing images to Amazon ECR ==="
-                // If running in AWS environment, authenticate to ECR
-                sh 'aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${ECR_REGISTRY} || true'
-                sh "docker push ${FRONTEND_IMAGE}:${IMAGE_TAG} || true"
-                sh "docker push ${FRONTEND_IMAGE}:latest || true"
-                sh "docker push ${BACKEND_IMAGE}:${IMAGE_TAG} || true"
-                sh "docker push ${BACKEND_IMAGE}:latest || true"
+                echo "=== Stage 5: Pushing images to Docker Hub ==="
+                sh 'echo $DOCKERHUB_PSW | docker login -u $DOCKERHUB_USR --password-stdin'
+                sh "docker push ${FRONTEND_IMAGE}:${IMAGE_TAG}"
+                sh "docker push ${BACKEND_IMAGE}:${IMAGE_TAG}"
             }
         }
 
-        // Stage 6: Deploy
         stage('Deploy') {
             steps {
                 echo "=== Stage 6: Rolling deployment to k3s cluster ==="
-                // Using stored kubeconfig credentials or in-cluster kubectl
                 sh '''
-                    kubectl apply -f k8s/configmap-secret.yaml
                     kubectl apply -f k8s/backend-deployment.yaml
                     kubectl apply -f k8s/frontend-deployment.yaml
-                    kubectl apply -f k8s/backend-hpa.yaml
-                    kubectl apply -f k8s/traefik-ingress.yaml
-                    kubectl rollout status deployment/backend-deployment --timeout=120s
-                    kubectl rollout status deployment/frontend-deployment --timeout=120s
+                    kubectl set image deployment/backend-deployment *=${BACKEND_IMAGE}:${IMAGE_TAG}
+                    kubectl set image deployment/frontend-deployment *=${FRONTEND_IMAGE}:${IMAGE_TAG}
+                    kubectl rollout status deployment/backend-deployment --timeout=180s
+                    kubectl rollout status deployment/frontend-deployment --timeout=180s
                 '''
             }
         }
 
-        // Stage 7: Smoke Test
         stage('Smoke Test') {
             steps {
-                echo "=== Stage 7: Executing cluster smoke tests ==="
+                echo "=== Stage 7: Cluster smoke test ==="
                 sh '''
-                    echo "Checking backend readiness endpoint..."
+                    kubectl delete pod smoke-test-pod --ignore-not-found
                     kubectl run smoke-test-pod --image=curlimages/curl --restart=Never --rm -i -- \
-                      curl -sSf http://backend-service:5000/readyz || true
+                      curl -sSf http://backend-service:5000/readyz
                 '''
             }
         }
 
-        // Stage 8: Record
         stage('Record') {
             steps {
                 echo "=== Stage 8: Recording deployment metadata ==="
@@ -110,10 +95,4 @@ pipeline {
             cleanWs()
         }
         success {
-            echo "CI/CD Pipeline executed successfully for commit ${GIT_COMMIT}"
-        }
-        failure {
-            echo "Pipeline FAILED on build #${BUILD_NUMBER}. Please inspect logs."
-        }
-    }
-}
+            echo "CI/CD
